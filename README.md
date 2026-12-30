@@ -18,7 +18,8 @@
   <img src="Docs/assets/desktop-en.png" width="760" alt="MicDock showing a Mic 2 connected over Bluetooth with the virtual microphone on and a simulated input level">
 </p>
 <p align="center">
-  Created and maintained by <a href="https://github.com/ruanbyte">@ruanbyte</a>
+  Created and maintained by <a href="https://github.com/ruanbyte">@ruanbyte</a><br>
+  <sub>An independent project. Not affiliated with, authorized by or endorsed by DJI.</sub>
 </p>
 
 [Quick start](#get-started) · [Compatible mics](#microphones-and-connections) · [Button dictation](#dictate-with-the-link-button) · [Privacy](#privacy-and-permissions) · [Troubleshooting](#troubleshooting)
@@ -174,6 +175,14 @@ MicDock was previously called MicDesk. Some internal identifiers keep that name 
 
 The [Apache 2.0 patent grant](https://www.apache.org/licenses/LICENSE-2.0) is limited to certain claims that contributors can license. MicDock cannot confirm coverage of all third-party patents for source builds, the DMG or downstream products. See the [LC3plus notice](Docs/Licensing.md) for details and how to report a concern.
 
+### DJI trademarks and 3D previews
+
+MicDock is an independent project. It is not affiliated with DJI. DJI has not authorized, sponsored, approved or endorsed MicDock. DJI and its product names are trademarks of DJI. We use these names to identify the devices and explain compatibility.
+
+The 3D previews are independent approximations based on public product information. They help you identify a mic, find its buttons and understand MicDock’s status indicators. MicDock does not distribute official DJI CAD files, 3D assets, product photos or firmware.
+
+Rights in the underlying product designs and trademarks remain with their respective owners. MicDock’s MIT license grants no rights to third-party trademarks or industrial designs. See the [third-party notices](THIRD_PARTY_NOTICES.md#appearance-and-branding) for details.
+
 ## Acknowledgments
 
 Thank you to the authors and contributors who shared their findings and code.
@@ -184,4 +193,4 @@ Thank you to the authors and contributors who shared their findings and code.
 - **JosssphZhou** explored USB receivers and hardware button controls in a fork of [dji-vibe-mic](https://github.com/JosssphZhou/dji-vibe-mic). We used this work as a design reference.
 - **Google and the [liblc3](https://github.com/google/liblc3) contributors** built the audio decoder MicDock uses.
 
-See [third-party notices](THIRD_PARTY_NOTICES.md) for exact revisions, copyrights and license terms. MicDock is an independent project, unaffiliated with DJI and the listed apps.
+See [third-party notices](THIRD_PARTY_NOTICES.md) for exact revisions, copyrights and license terms. The listed apps are independent of MicDock.

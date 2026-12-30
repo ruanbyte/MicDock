@@ -1,10 +1,16 @@
 # Third-party notices and source register
 
-The original read-only probe uses Apple system frameworks. The local desktop app and P1 lab also link Google liblc3 as described below. The standard builds contain no external driver, firmware, artwork, captured audio, 3D model or prebuilt binary. The transport audit was written for synthetic envelopes using the published protocol descriptions and reviewed sources below. These credits preserve upstream attribution even where we used only protocol facts. They do not grant trademark rights or cover unrelated dependencies in the upstream repositories.
+The original read-only probe uses Apple system frameworks. The local desktop app and P1 lab also link Google liblc3 as described below. The app uses its own virtual microphone driver and generates 3D previews in code. It includes no third-party product artwork, firmware or captured audio. The transport audit was written for synthetic envelopes using the published protocol descriptions and reviewed sources below. These credits preserve upstream attribution even where we used only protocol facts. They do not grant trademark rights or cover unrelated dependencies in the upstream repositories.
 
 ## Appearance and branding
 
-MicDock generates transmitter meshes and materials from code. The desktop icon, menu bar template, body and clip use the project's MicDock artwork. No external faceplate file is used. DJI and its product names are referenced for device compatibility. MicDock is an independent project with no affiliation or endorsement. See [the model notes](Docs/Models.md).
+**DJI trademarks.** DJI and its product names are trademarks of DJI. References to DJI devices identify the hardware and describe compatibility. MicDock is independently developed and is not affiliated with DJI. DJI has not authorized, sponsored, approved or endorsed this project.
+
+**3D previews.** MicDock generates approximate transmitter shapes and materials in code using publicly available specifications, manuals and product images as references. The previews help users identify devices, locate controls and interpret app status. The desktop icon, menu bar icon and marks on the transmitter and clip are MicDock artwork. The previews are not engineering drawings or official representations of the devices. MicDock does not distribute DJI’s CAD files, proprietary models, product photographs or firmware.
+
+**Scope of the license.** Rights in the underlying product designs and trademarks remain with their respective owners. The MIT license covers MicDock’s original code and grants no rights to third-party trademarks or industrial designs. Third-party materials retain their own licenses. See the [model references](Docs/Models.md) and [DJI trademark guidelines](https://www.dji.com/terms).
+
+**商标与三维预览。** DJI 及其产品名称是大疆的商标，仅用于识别设备和说明兼容性。MicDock 独立开发，与大疆无隶属关系，未经其授权或认可，也未获其赞助或背书。三维预览参考公开资料，以代码独立绘制，用于识别机型、定位按键和展示应用状态。机身和背夹使用 MicDock 自有标志。预览为近似示意，不能作为工程图使用。项目不分发大疆官方的 CAD 文件、专有模型、产品照片或固件。产品外观设计和商标的相关权利归各自权利人所有，项目的 MIT 许可不授予第三方商标权或外观设计权。
 
 ## Google liblc3
 

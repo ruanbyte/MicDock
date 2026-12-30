@@ -33,7 +33,7 @@ MicDock 原创代码采用 MIT 许可，Google 的 liblc3 采用 Apache 2.0 许�
 | [Mic 3 的 USB 部分](https://github.com/JosssphZhou/dji-vibe-mic/blob/ebfeffac0e0cba0fa826bd9b9ce6bfdcd571e4b5/NOTICE.md) | mic3-bridge 部分为 MIT，另含 libusb 的 LGPL-2.1-or-later 义务 | 未引入。使用原生 IOKit。未来若分发 libusb，单独审查动态库可替换性、对应源码、许可及签名限制。 |
 | 资产、商标和固件 | 根许可不包含第三方商标、产品图或厂商固件 | 采用独立名称、图标、几何模型和贴图。只用机型文字说明兼容性与独立身份，不打包固件、品牌铭牌及未经许可的素材。参阅 [DJI 商标指引](https://www.dji.com/terms?from=footer&site=pro)。 |
 
-应用图标、菜单栏、发射器和背夹均使用 MicDock 自有标志。实时模型由代码生成，见[模型说明](Models.md)。公开分发前仍需核对产品外观、商标和演示材料，避免使用未经许可的厂商图像。
+应用图标、菜单栏、发射器和背夹均使用 MicDock 自有标志。实时模型由代码生成，见[模型说明](Models.md)。[第三方声明](../THIRD_PARTY_NOTICES.md#appearance-and-branding)说明了模型用途、商标归属和许可范围。独立建模及声明本身不构成第三方外观设计授权。
 
 ## 为什么 5 ms 需要单独确认
 

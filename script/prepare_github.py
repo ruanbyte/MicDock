@@ -28,6 +28,9 @@ TREES = {
     "Resources": {".svg", ".png", ".plist", ".entitlements", ".strings"},
     "script": {".swift", ".sh", ".html", ".py"},
 }
+# Developer-only tools never belong in the public tree or source archive.
+LOCAL_ONLY = {"script/export_models.sh", "Tests/MicDeskStudioTests/ModelExport.swift"}
+
 # Avoid printing matching lines. They may contain a credential.
 PRIVATE = {
     "home path": rb"/Users[/][^/\s'\x22]+/",
@@ -58,10 +61,11 @@ def paths():
                 p = Path(directory) / f
                 name = p.relative_to(ROOT).as_posix()
                 require(not p.is_symlink(), f"Symlink in source tree: {name}")
-                if f in folders or f == ".DS_Store" or name in FILES:
+                if f in folders or f == ".DS_Store" or name in FILES or name in LOCAL_ONLY:
                     continue
                 require(p.suffix in extensions and not f.startswith("."), f"Review unexpected file: {name}")
                 names.add(name)
+    require(not names.intersection(LOCAL_ONLY), "Private tooling in source list")
     return sorted(names)
 
 

@@ -31,3 +31,7 @@ dist/
 *.wav.bak
 __pycache__/
 .venv/
+
+# Local development tools
+/script/export_models.sh
+/Tests/MicDeskStudioTests/ModelExport.swift

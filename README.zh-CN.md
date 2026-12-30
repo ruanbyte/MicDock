@@ -18,7 +18,8 @@
   <img src="Docs/assets/desktop-zh.png" width="760" alt="MicDock 通过蓝牙连接 Mic 2，虚拟麦克风已开启，电平为模拟信号">
 </p>
 <p align="center">
-  开发与维护 <a href="https://github.com/ruanbyte">@ruanbyte</a>
+  开发与维护 <a href="https://github.com/ruanbyte">@ruanbyte</a><br>
+  <sub>独立项目，与大疆无隶属关系，未获大疆授权或背书。</sub>
 </p>
 
 [快速上手](#第一次使用) · [支持机型](#机型与连接) · [按键听写](#用配对键听写和发送) · [隐私与权限](#隐私和权限) · [常见问题](#常见问题)
@@ -175,6 +176,14 @@ MicDock 原名 MicDesk，部分内部标识为兼容旧版本而保留。项目�
 
 [Apache 2.0 第 3 条](https://www.apache.org/licenses/LICENSE-2.0)仅涵盖贡献者有权许可的特定专利权利要求。我们无法确认其涵盖源码自编译、DMG 分发或衍生产品涉及的全部第三方专利。详见 [LC3plus 声明与权利反馈方式](Docs/Licensing.md)。
 
+### DJI 商标与三维预览
+
+MicDock 是独立项目，与大疆（DJI）没有隶属关系，未经大疆授权或认可，也未获得其赞助或背书。DJI 及其产品名称是大疆的商标，文中使用这些名称仅为标明机型和说明兼容性。
+
+三维预览依据公开产品资料独立制作，外观为近似示意，用于识别设备、定位按键和展示 MicDock 的状态。MicDock 不分发大疆官方的 CAD 文件、三维模型、产品照片或固件。
+
+产品外观设计和商标的相关权利归各自权利人所有。MicDock 的 MIT 许可不授予第三方商标权或外观设计权。详见[第三方声明](THIRD_PARTY_NOTICES.md#appearance-and-branding)。
+
 ## 致谢
 
 感谢以下作者和贡献者公开分享研究与实现，让我们能够更好地理解这些麦克风在 Mac 上的工作方式。
@@ -185,4 +194,4 @@ MicDock 原名 MicDesk，部分内部标识为兼容旧版本而保留。项目�
 - **JosssphZhou** 的 [dji-vibe-mic](https://github.com/JosssphZhou/dji-vibe-mic) 分支为 USB 接收器和实体按键的交互设计提供了参考。
 - **Google 和 [liblc3](https://github.com/google/liblc3) 贡献者**提供了 MicDock 使用的音频解码器。
 
-[第三方声明](THIRD_PARTY_NOTICES.md)列出了参考版本、版权和许可条款。MicDock 是独立项目，与 DJI 及文中提及的应用均无隶属或背书关系。
+[第三方声明](THIRD_PARTY_NOTICES.md)列出了参考版本、版权和许可条款。MicDock 与文中提及的其他应用无隶属或背书关系。
