@@ -22,11 +22,27 @@
   <sub>An independent project. Not affiliated with, authorized by or endorsed by DJI.</sub>
 </p>
 
-[Quick start](#get-started) · [Compatible mics](#microphones-and-connections) · [Button dictation](#dictate-with-the-link-button) · [Privacy](#privacy-and-permissions) · [Troubleshooting](#troubleshooting)
+[Watch the demo](#dictate-and-send-with-one-button) · [Quick start](#get-started) · [Compatible mics](#microphones-and-connections) · [Button dictation](#dictate-with-the-link-button) · [Privacy](#privacy-and-permissions) · [Troubleshooting](#troubleshooting)
 
 **Mic 2 and the original Mic Mini** can connect over Bluetooth without a receiver. We tested audio, battery reporting and the Link button on both. For other models, check the [connection guide](#microphones-and-connections).
 
 > **LC3plus patent notice.** Direct Bluetooth audio uses the 5 ms mode of LC3plus. MicDock has not obtained a separate LC3plus patent license. [What this means for use and distribution](Docs/Licensing.md).
+
+## Dictate and send with one button
+
+Press the Link button once to dictate and again to stop. To add another thought, press again while the **blue waveform** is on screen. Ready to send? Wait for the **gold paper plane**, then press to review the entire draft. **Press once more on green to send.**
+
+<p align="center">
+  <img src="Docs/assets/review-en.gif" width="760" alt="Mic 2 demo. Dictation adds “tomorrow at ten” to “Let’s meet”. The blue prompt passes, a press on gold opens review, and a separate press on green confirms the whole message.">
+</p>
+
+This demo pairs MicDock’s actual prompts with a simulated draft. It shows the default sequence on a Mic 2 over Bluetooth. Let the timer run out to keep the draft. With a USB receiver, click the green button on your Mac to confirm. [Set up Review & Send](#review-before-sending)
+
+> **A special thank-you to [@Misakago](https://github.com/Misakago)**
+>
+> Your work on [dji-vibe-mic](https://github.com/Misakago/dji-vibe-mic) inspired me to build MicDock. What stuck with me was how you made one button do several things. The actions light up one at a time. You press once when the one you want appears. That avoids the rapid double press that can switch some transmitters into a different wireless mode.
+>
+> That idea inspired MicDock’s paper plane. I wanted to give people a few seconds after dictation to add another thought or read the whole draft before sending it. Thank you for sharing the code and the thinking behind it.
 
 ## Get started
 
@@ -118,9 +134,9 @@ Set **Button shortcuts → Single press** to dictation. Turn on the virtual mic 
 
 Supported desktop targets include Codex and its ChatGPT mode, Claude, Gemini, Grok Bot, Grok Build, WeChat and the native Telegram for Mac app (`ru.keepcoder.Telegram`). Availability depends on the app version, the dictation tool and the active chat. Other apps and websites can use dictation shortcuts. An unrecognized layout can also prevent built-in dictation from starting. MicDock offers no send action in these cases.
 
-1. After new text appears, the blue waveform offers another dictation pass. The gold paper plane offers review. You can change the timing and order.
+1. After new text appears, the blue waveform offers another dictation pass. By default it lasts 1.5 seconds. After a 0.25-second pause, the gold paper plane appears for 4 seconds. You can change the timing and order.
 2. Press during gold to review the **entire draft**, including text that was there before. Check the action shown, especially **Steer** or **Queue** in Codex.
-3. Once green, press again to confirm. For USB receiver controls, click the green button instead. A timeout, changed draft or lost target cancels confirmation. If there is no prompt, review and send manually.
+3. The default confirmation window lasts 5 seconds and stays locked for the first 0.75 seconds. Once green, press again to confirm. For USB receiver controls, click the green button instead. A timeout, changed draft or lost target cancels confirmation. If there is no prompt, review and send manually.
 
 Disable auto-send in any external dictation tool. In WeChat, match the send key to your configuration, Return or ⌘Return. MicDock cannot prevent another tool from sending on its own.
 
@@ -187,9 +203,9 @@ Rights in the underlying product designs and trademarks remain with their respec
 
 Thank you to the authors and contributors who shared their findings and code.
 
+- **[Misakago](https://github.com/Misakago)** shared how the original Mini handles audio frames, device status and input routing in [dji-vibe-mic](https://github.com/Misakago/dji-vibe-mic).
 - **conradwhitmore and the DJI Mic RXless contributors** documented Mic 2 Bluetooth framing, battery queries, connection handling and Mini battery levels in [DJI Mic Bridge](https://github.com/conradwhitmore/DJI-Mic-Bridge).
 - **Lucas (Lucas-learner)** shared details of the original Mini’s Bluetooth transport in [MicFlow](https://github.com/Lucas-learner/MicFlow).
-- **Misakago** shared how the original Mini handles audio frames, device status and input routing in [dji-vibe-mic](https://github.com/Misakago/dji-vibe-mic).
 - **JosssphZhou** explored USB receivers and hardware button controls in a fork of [dji-vibe-mic](https://github.com/JosssphZhou/dji-vibe-mic). We used this work as a design reference.
 - **Google and the [liblc3](https://github.com/google/liblc3) contributors** built the audio decoder MicDock uses.
 

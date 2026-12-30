@@ -16,6 +16,7 @@ FILES = {
     ".gitignore", ".github/ISSUE_TEMPLATE/bug_report.md", "Package.swift", "LICENSE",
     "README.md", "README.zh-CN.md", "CHANGELOG.md", "CONTRIBUTORS.md", "THIRD_PARTY_NOTICES.md",
     "Docs/assets/desktop-en.png", "Docs/assets/desktop-zh.png", "Docs/assets/install.png",
+    "Docs/assets/review-en.gif", "Docs/assets/review-zh.gif",
     "Vendor/liblc3/LICENSE", "Vendor/liblc3/UPSTREAM.md", "script/dmg/requirements.txt",
 }
 FILES.update("Docs/" + name + ".md" for name in (
@@ -82,6 +83,9 @@ def read_sources():
             require(all(i.upper() in EXAMPLE_IDS for i in ids), f"Use synthetic device names in {name}")
         if name.endswith(".png"):
             require(data.startswith(b"\x89PNG\r\n\x1a\n"), f"Unexpected image format: {name}")
+        elif name.endswith(".gif"):
+            require(data.startswith(b"GIF89a") and data.endswith(b";") and b"NETSCAPE2.0" in data,
+                    f"Expected a looping GIF: {name}")
         else:
             require(b"\x00" not in data, f"Unexpected binary file: {name}")
             data.decode("utf-8")
