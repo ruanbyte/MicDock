@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="zh-Hans">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MicDock  ·  360° 外观对照</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font:15px/1.5 -apple-system,"PingFang SC",sans-serif;background:#f7f7f8;color:#18191c;--muted:#666a72;--tile:#e8eaed;--accent:#1260ad}
+main{margin:0 auto;max-width:1080px;padding:26px 24px}
+header,nav,.bar,footer,.angles,.sweep{display:flex;align-items:center;flex-wrap:wrap;gap:8px}
+header,footer,.bar{justify-content:space-between}
+header a{color:var(--accent);font-weight:500;text-underline-offset:4px}
+h1{font-size:clamp(21px,3vw,29px);margin:0;letter-spacing:-.6px}
+nav{margin:20px 0;gap:4px}
+button{font:inherit;font-size:14px;font-weight:500;border:none;border-radius:9px;background:transparent;color:inherit;padding:8px 14px;cursor:pointer}
+nav button{font-size:16px;padding:8px 16px}
+button:focus-visible,input:focus-visible,#stage:focus-visible{outline:3px solid #5195df;outline-offset:2px}
+button:hover{background:#00000009}
+button[aria-pressed=true]{background:#242629;color:white}
+.angles button{background:var(--tile);padding:6px 13px}
+.angles button[aria-pressed=true]{background:var(--accent);color:white}
+#stage{display:grid;grid-template-columns:1fr 1fr;gap:10px;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;outline-offset:3px}
+#stage:active{cursor:grabbing}
+figure{margin:0;position:relative;border-radius:18px;overflow:hidden;display:grid;place-items:center;background:radial-gradient(ellipse at 50% 46%,#fff,#e5e6e9)}
+figcaption{position:absolute;inset:14px auto auto 18px;font-size:14px;font-weight:550;color:#474950}
+figure:last-child figcaption{color:var(--accent)}
+img{display:block;width:min(100%,52vh,512px);height:auto;aspect-ratio:1;pointer-events:none}
+.dim figure{background:radial-gradient(ellipse at 50% 45%,#414449,#1c1e21)}
+.dim figcaption,.dim figure:last-child figcaption{color:white}
+.bar{padding:16px 0 12px;gap:14px}
+.sweep{flex-wrap:nowrap;gap:16px;padding:10px 0}
+input{min-width:50px;accent-color:var(--accent);flex:1;margin:0;cursor:ew-resize}
+output{font-size:15px;font-variant-numeric:tabular-nums;min-width:144px;text-align:right;font-weight:500}
+footer{border-top:1px solid #d9dade;padding:14px 0;margin-top:12px;color:var(--muted);font-size:13px}
+#hint{font-size:14px;margin:10px 0;color:#44464b}
+#warning{color:#ac2727}
+@media(max-width:700px){main{padding:16px 10px}nav{margin:13px 0}nav button,.angles button{font-size:13px;padding:6px 9px}figcaption{inset:4px auto auto 9px;font-size:12px}figure{padding-top:14px}#stage{gap:4px}.sweep{gap:8px}}
+</style>
+<main>
+<header><h1>MicDock　360° 外观对照</h1><div><a href="../Contours.html">侧面叠图</a>　<a id="real" href="../Compare.html">官图与实拍对照 ↗</a></div></header>
+<nav aria-label="发射器"></nav>
+<div id="stage" tabindex="0" role="group" aria-label="拖动同步旋转，方向键调整角度">
+<figure><figcaption>上一版</figcaption><img id="old" draggable="false" alt="上一版模型"></figure>
+<figure><figcaption>本次</figcaption><img id="now" draggable="false" alt="当前模型"></figure>
+</div>
+<div id="warning" role="alert"></div>
+<div class="bar">
+<div class="angles" aria-label="预设视角"></div>
+<button id="shade" aria-pressed="false">深色背景</button>
+</div>
+<div class="sweep"><label for="yaw">旋转</label><input id="yaw" type="range" min="0" max="345" step="15"><output></output></div>
+<div class="sweep"><label for="pitch">俯仰</label><input id="pitch" type="range" min="0" max="6" step="1"></div>
+<p id="hint"></p>
+<footer>左右拖动旋转，上下拖动俯仰，也可使用方向键。<span>每款 86 个 Metal 渲染角度 · 仅供本机核对</span></footer>
+</main>
+<script>
+const $ = s => document.querySelector(s)
+const devices = [
+ ['mic','Mic','查看两角弧灯、USB-C 内腔、背壳斜纹和拾音网。'],
+ ['mic-2','Mic 2','检查顶部格栅绕过插孔的位置、底部偏置触点和黑色夹片的反光。'],
+ ['mic-3','Mic 3','注意斜上方透窗与顶盖相接的位置，以及夹片下方的弹簧和磁座。'],
+ ['mic-mini','Mini','看左侧按键与折面交界处、背夹铰链和底部单排触点。'],
+ ['mic-mini-2','Mini 2','查看黑色前盖、半透侧壳、拾音孔和较薄的背夹底座。'],
+ ['mic-mini-2s','Mini 2S','查看白色透窗、右侧橙色电源键和底面双排触点。背夹按 Mini 2 估算。']
+]
+const poses = [['左侧',270,0],['右侧',90,0],['背面',180,0],['斜后',225,40],['顶部',0,90],['底部',0,-90],['正面',0,0]]
+const pitches = [-90,-72,-40,0,40,72,90]
+const stage=$('#stage'), yaw=$('#yaw'), pitch=$('#pitch')
+let device = devices.find(d=>d[0]===location.hash.slice(1)) || devices[1]
+let a=225, b=4, ticket=0, drag=null
+function choice(parent,title,callback){
+ const btn=document.createElement('button')
+ btn.textContent=title
+ btn.onclick=callback
+ $(parent).append(btn)
+ return btn
+}
+const units=devices.map(d=>choice('nav',d[1],()=>{device=d;location.hash=d[0];show()}))
+const presets=poses.map(([title,x,y])=>choice('.angles',title,()=>{a=x;b=pitches.indexOf(y);show()}))
+function step(){return [360,60,15,15,15,60,360][b]}
+function move(angle,level){
+ b=Math.max(0,Math.min(6,level))
+ a=(angle%360+360)%360
+ show()
+}
+async function show(){
+ const turn=++ticket, s=step(), x=(Math.round(a/s)*s)%360, y=pitches[b]
+ yaw.disabled=s===360
+ yaw.step=s; yaw.max=360-s; yaw.value=x; pitch.value=b
+ const text=y===0?'平视':(y>0?'俯视 ':'仰视 ')+Math.abs(y)+'°'
+ $('output').textContent=(s===360?'':x+'°　/　')+text
+ pitch.setAttribute('aria-valuetext',text)
+ $('#hint').textContent=device[2]
+ $('#real').href='../Compare.html#'+device[0]
+ units.forEach((btn,i)=>btn.setAttribute('aria-pressed',device===devices[i]))
+ presets.forEach((btn,i)=>btn.setAttribute('aria-pressed',x===poses[i][1]&&y===poses[i][2]))
+ const path=device[0]+'/'+y+'_'+String(x).padStart(3,'0')+'.png'
+ const images=['previous','current'].map(dir=>{const im=new Image();im.src=dir+'/'+path;return im})
+ try {
+  await Promise.all(images.map(im=>im.decode()))
+  if(turn!==ticket)return
+  $('#warning').textContent=''
+  $('#old').src=images[0].src;$('#now').src=images[1].src
+ }catch(e){
+  if(turn!==ticket)return
+  $('#old').removeAttribute('src');$('#now').removeAttribute('src')
+  $('#warning').textContent='没有找到这一组角度，请保留同级目录 previous 和 current。'
+ }
+}
+yaw.oninput=()=>move(+yaw.value,b)
+pitch.oninput=()=>move(a,+pitch.value)
+$('#shade').onclick=e=>e.currentTarget.setAttribute('aria-pressed',stage.classList.toggle('dim'))
+stage.onpointerdown=e=>{
+ if(!e.isPrimary||e.button!==0)return
+ stage.setPointerCapture(e.pointerId)
+ drag=[e.clientX,e.clientY,a,b]
+}
+stage.onpointermove=e=>{
+ if(!drag||!e.isPrimary)return
+ const [x,y,u,v]=drag
+ const next=u+Math.round((x-e.clientX)/23)*15, level=Math.round((e.clientY-y)/59)+v
+ if(next!==a || level!==b)move(next,level)
+}
+stage.onlostpointercapture=()=>{drag=null}
+stage.onkeydown=e=>{
+ const delta={ArrowLeft:[-step(),0],ArrowRight:[step(),0],ArrowUp:[0,1],ArrowDown:[0,-1]}[e.key]
+ if(delta){e.preventDefault();move(a+delta[0],b+delta[1])}
+}
+onhashchange=()=>{
+ const next=devices.find(d=>d[0]===location.hash.slice(1))||devices[1]
+ if(device!==next){device=next;show()}
+}
+show()
+</script>
+</html>

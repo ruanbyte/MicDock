@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "https://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+    <key>CFBundleIdentifier</key><string>local.micdesk.bluetooth-lab</string>
+    <key>CFBundleDisplayName</key><string>MicDesk Lab</string>
+    <key>CFBundleName</key><string>MicDesk Lab</string>
+    <key>CFBundleExecutable</key><string>MicDeskLab</string>
+    <key>CFBundlePackageType</key><string>APPL</string>
+    <key>CFBundleShortVersionString</key><string>0.1.0</string>
+    <key>CFBundleVersion</key><string>1</string>
+    <key>CFBundleDevelopmentRegion</key><string>zh-Hans</string>
+    <key>LSMinimumSystemVersion</key><string>26.0</string>
+    <key>NSPrincipalClass</key><string>NSApplication</string>
+    <key>NSBluetoothAlwaysUsageDescription</key>
+    <string>仅在你点击开始收音后，连接已配对的 DJI 发射器，在本机解码并显示音量。不会写入录音文件。</string>
+</dict>
+</plist>

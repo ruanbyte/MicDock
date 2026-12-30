@@ -1,0 +1,2 @@
+"NSBluetoothAlwaysUsageDescription" = "MicDock 需要蓝牙权限来显示麦克风的连接状态。只有你开启虚拟麦克风或点击录音后才会接收声音。";
+"NSMicrophoneUsageDescription" = "MicDock 使用你选择的音频输入进行本地录音或提供虚拟麦克风。";

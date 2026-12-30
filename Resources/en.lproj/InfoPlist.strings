@@ -1,0 +1,2 @@
+"NSBluetoothAlwaysUsageDescription" = "MicDock uses Bluetooth to check and connect to your transmitter. Audio starts only when you turn on the virtual mic or record.";
+"NSMicrophoneUsageDescription" = "MicDock uses the input you select to record locally or supply audio to the virtual microphone.";
