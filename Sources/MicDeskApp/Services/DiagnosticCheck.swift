@@ -27,7 +27,7 @@ struct DiagnosticCheck {
             case .keyboard: zh ? "键盘设置" : "Keyboard"
             case .bluetooth: zh ? "蓝牙设置" : "Bluetooth"
             case .bluetoothPrivacy, .microphone: zh ? "隐私设置" : "Privacy"
-            case .accessibility: zh ? "辅助功能" : "Accessibility"
+            case .accessibility: MicPermission.accessibility.name(zh)
             }
         }
     }
@@ -220,7 +220,7 @@ struct DiagnosticCheck {
         case .none: break
         case .unassigned: add(.buttons, .info, keys, zh ? "未分配听写按键。" : "No button assigned to dictation.", .buttons)
         case .needsRoute: add(.buttons, .attention, keys, zh ? "添加听写应用或选择备用听写工具。" : "Add an app or choose a fallback dictation tool.", .buttons)
-        case .denied: add(.buttons, .attention, keys, zh ? "请在辅助功能中允许 MicDock。" : "Allow MicDock in Accessibility.", .settings(.accessibility))
+        case .denied: add(.buttons, .attention, keys, zh ? "请在「\(MicPermission.accessibilityPane(zh))」中允许 MicDock。" : "Enable MicDock in \(MicPermission.accessibilityPane(zh)).", .settings(.accessibility))
         case .needsVerification: add(.buttons, .info, keys, zh ? "请先验证接收器按键。" : "Verify the receiver button before use.", .buttons)
         case .configured: add(.buttons, .verified, keys, zh ? "已配置按键，辅助功能已授权。" : "Button assigned. Accessibility access granted.", .buttons)
         }

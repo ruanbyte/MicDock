@@ -7,11 +7,11 @@
   开会、按键听写、录制 WAV，在菜单栏就能操作。
 </p>
 <p align="center">
-  <a href="https://github.com/ruanbyte/MicDock/releases/download/v0.9.5/MicDock-0.9.5-arm64.dmg"><strong>下载 Mac 版 ↓</strong></a> &nbsp; · &nbsp;
-  <a href="https://github.com/ruanbyte/MicDock/releases/tag/v0.9.5">版本说明</a> &nbsp; · &nbsp;
+  <a href="https://github.com/ruanbyte/MicDock/releases/download/v0.9.6/MicDock-0.9.6-arm64.dmg"><strong>下载 Mac 版 ↓</strong></a> &nbsp; · &nbsp;
+  <a href="https://github.com/ruanbyte/MicDock/releases/tag/v0.9.6">版本说明</a> &nbsp; · &nbsp;
   <a href="README.md" lang="en">English</a>
   <br>
-  <sub>0.9.5 正式版 &nbsp; · &nbsp; Apple 芯片 &nbsp; · &nbsp; macOS 26 或更高版本 &nbsp; · &nbsp; 已通过 Apple 公证</sub>
+  <sub>0.9.6 正式版 &nbsp; · &nbsp; Apple 芯片 &nbsp; · &nbsp; macOS 26 或更高版本 &nbsp; · &nbsp; 已通过 Apple 公证</sub>
 </p>
 
 <p align="center">
@@ -46,9 +46,11 @@
 
 ## 第一次使用
 
-1. **安装应用**　[下载 DMG](https://github.com/ruanbyte/MicDock/releases/download/v0.9.5/MicDock-0.9.5-arm64.dmg)，把 MicDock 拖进「应用程序」，推出磁盘映像，再打开应用。如果旧版正在运行，请先从菜单栏退出。0.9.4 用户需手动替换这一次。从 0.9.5 开始，有新版时可直接点主窗口或菜单栏里的「更新」。
-2. **连接麦克风**　点击窗口左上角的型号。蓝牙直连时，先在「系统设置 → 蓝牙」配对一次，之后就可以在 MicDock 里点「连接」。用 USB 接收器时，插好数据线，在「音频来源」里选择接收器。
-3. **选择声音的去向**　连接后麦克风先待机。可以只开虚拟麦克风、只录音，也可以同时使用两者。
+1. **安装应用**　[下载 DMG](https://github.com/ruanbyte/MicDock/releases/download/v0.9.6/MicDock-0.9.6-arm64.dmg)，把 MicDock 拖进「应用程序」，推出磁盘映像，再打开应用。如果旧版正在运行，请先从菜单栏退出。0.9.4 用户需手动替换这一次。从 0.9.5 开始，有新版时可直接点主窗口或菜单栏里的「更新」。
+2. **检查权限**　蓝牙直连需要蓝牙权限，USB 和系统音频输入需要麦克风权限。按键听写和「检查并发送」用到辅助功能，只录音可跳过。
+3. **连接麦克风**　点击窗口左上角的型号。蓝牙直连时，先在「系统设置 → 蓝牙」配对一次，之后就可以在 MicDock 里点「连接」。用 USB 接收器时，插好数据线，在「音频来源」里选择接收器。
+4. **检查声音设置**　如果输出切到了发射器，请改用耳机或扬声器。系统输入只是默认值，每个 App 都可以单独选择。想在某个 App 里用 MicDock 控制静音，就在那个 App 里选 MicDock。直接使用实体麦克风的 App 不受 MicDock 静音控制。
+5. **选择声音的去向**　连接后麦克风先待机。可以只开虚拟麦克风、只录音，也可以同时使用两者。
 
 <details>
 <summary>查看拖拽安装示意图</summary>
@@ -145,6 +147,8 @@
 
 ## 隐私和权限
 
+在「设置 → 权限」中查看授权状态。macOS 27.3 上的辅助功能授权入口为「隐私与安全性 → 系统与App保护覆盖」。完成后切回 MicDock 即可刷新。
+
 | 权限 | 用途 |
 | --- | --- |
 | 蓝牙 | 识别已配对设备、连接和直连收音 |
@@ -180,7 +184,7 @@ swift test -c release -j 4
 ./script/build_and_run.sh --preview-local
 ```
 
-退出正在运行的旧版，再打开 `dist/Preview-0.9.5/MicDock.app`。构建不会安装驱动。不带参数运行脚本会启动只读设备检测，`--installer` 可生成本地 PKG。制作 DMG、导出源码和校验的步骤见[发布指南](Docs/Release.md)。
+退出正在运行的旧版，再打开 `dist/Preview-0.9.6/MicDock.app`。构建不会安装驱动。不带参数运行脚本会启动只读设备检测，`--installer` 可生成本地 PKG。制作 DMG、导出源码和校验的步骤见[发布指南](Docs/Release.md)。
 
 [主应用](Docs/Desktop.md) · [安装与卸载](Docs/Installation.md) · [录音与恢复](Docs/Recording.md) · [按键听写](Docs/Remote.md) · [软件更新](Docs/Updates.md) · [三维模型](Docs/Models.md)
 

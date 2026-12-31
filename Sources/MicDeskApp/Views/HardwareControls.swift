@@ -3,7 +3,6 @@ import UniformTypeIdentifiers
 
 struct HardwareControls: View {
     @Bindable var desk: DeskController
-    @State private var allowed = DictationChord.allowed
     private var zh: Bool { desk.zh }
 
     private func mapping(_ label: String, _ value: Binding<LinkAction>) -> some View {
@@ -45,21 +44,10 @@ struct HardwareControls: View {
                     Divider()
                     ReviewOptions(desk: desk)
                 }
-                if let notice = desk.dictationNotice, allowed {
+                if !desk.permissions.accessibility {
+                    PermissionRow(desk: desk, permission: .accessibility)
+                } else if let notice = desk.dictationNotice {
                     Text(notice).foregroundStyle(.orange)
-                }
-                if !allowed {
-                    HStack {
-                        Label(zh ? "发送快捷键需要辅助功能权限" : "Allow shortcuts in Accessibility", systemImage: "lock")
-                        Spacer()
-                        Button(zh ? "允许…" : "Allow…") {
-                            _ = CGRequestPostEventAccess()
-                            allowed = DictationChord.allowed
-                            if !allowed, let url = URL(string: "x-apple.systempreferences:com.apple.preference.security?Privacy_Accessibility") {
-                                NSWorkspace.shared.open(url)
-                            }
-                        }
-                    }
                 }
             }
             if desk.allowsMultiPress && (desk.doubleAction != .off || desk.tripleAction != .off) {
@@ -69,17 +57,7 @@ struct HardwareControls: View {
                 Text(zh ? "开启蓝牙直连收音后即可使用实体键。" : "Turn on the virtual mic or record over direct Bluetooth to use the button.").foregroundStyle(.secondary)
             }
         }
-        .task(id: desk.usesDictation) {
-            guard desk.usesDictation else { return }
-            while !Task.isCancelled {
-                allowed = DictationChord.allowed
-                if allowed { break }
-                do { try await Task.sleep(for: .seconds(1)) } catch { return }
-            }
-        }
-        .onReceive(NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification)) { _ in
-            allowed = DictationChord.allowed
-        }
+        .onAppear { desk.refreshPermissions() }
         .fixedSize(horizontal: false, vertical: true)
         .frame(maxWidth: 500, alignment: .leading).padding(24)
     }

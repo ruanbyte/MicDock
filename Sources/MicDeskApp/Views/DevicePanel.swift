@@ -49,45 +49,58 @@ struct DevicePanel: View {
                     }
                         .padding(.top, 22)
                 }
-                Group {
-                    Spacer(minLength: 14)
-                    SourceRow(desk: desk)
-                    Divider().padding(.vertical, 17)
-                    RouteToggle(desk: desk, compact: false)
-                    if !desk.live || !desk.previewKeysOnly {
-                        Divider().padding(.vertical, 17)
-                        Button { desk.select(.remote) } label: {
-                            HStack(spacing: 14) {
-                                RowIcon(name: "keyboard")
-                                Text(desk.previewKeysOnly ? (zh ? "试按按键" : "Preview buttons") : (zh ? "按键与快捷键" : "Button shortcuts")).font(.system(size: 15, weight: .semibold))
-                                Spacer()
-                                if desk.usesDictation {
-                                    Text(zh ? "听写" : "Dictation").foregroundStyle(.secondary)
-                                }
-                                Image(systemName: "chevron.right").font(.caption.bold()).foregroundStyle(.secondary)
-                            }.contentShape(Rectangle())
-                        }.buttonStyle(.plain)
-                    }
-                    Spacer(minLength: 26)
-                    HStack {
-                        Text(zh ? "输入电平" : "Input level").font(.system(size: 15, weight: .semibold))
-                        Spacer()
-                        Text(desk.usesInput ? (zh ? "输出 48 kHz  ·  单声道" : "Output 48 kHz  ·  Mono") : (zh ? "48 kHz  ·  单声道" : "48 kHz  ·  Mono"))
-                            .font(.callout).foregroundStyle(.secondary)
-                    }
-                    AudioMeter(desk: desk, compact: false).padding(.top, 13)
-                    Spacer(minLength: 17)
-                    Text(desk.detail)
-                        .font(.callout).foregroundStyle(desk.message == nil ? Color.secondary : .orange)
-                        .fixedSize(horizontal: false, vertical: true)
-                        .frame(minHeight: 34, alignment: .bottomLeading)
-                        .padding(.bottom, 14)
-                    AudioControls(desk: desk, compact: false)
+                ViewThatFits(in: .vertical) {
+                    controls
+                    ScrollView { controls }
                 }
+                AudioControls(desk: desk, compact: false).padding(.top, 14)
             }
             .padding(.horizontal, 32).padding(.vertical, 30)
             .frame(minWidth: 438, idealWidth: 478, maxWidth: showModel ? 560 : 680, maxHeight: .infinity)
             .frame(maxWidth: .infinity)
+        }
+        .onAppear { desk.refreshPermissions() }
+    }
+
+    private var tight: Bool { desk.soundWarning != nil || !desk.missingPermissions.isEmpty }
+
+    private var controls: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            Spacer(minLength: tight ? 8 : 14)
+            if desk.soundWarning != nil {
+                SoundReminder(desk: desk).padding(.bottom, 8)
+            }
+            PermissionReminder(desk: desk).padding(.bottom, tight ? 8 : 0)
+            SourceRow(desk: desk)
+            Divider().padding(.vertical, tight ? 9 : 17)
+            RouteToggle(desk: desk, compact: false)
+            if !desk.live || !desk.previewKeysOnly {
+                Divider().padding(.vertical, tight ? 9 : 17)
+                Button { desk.select(.remote) } label: {
+                    HStack(spacing: 14) {
+                        RowIcon(name: "keyboard")
+                        Text(desk.previewKeysOnly ? (zh ? "试按按键" : "Preview buttons") : (zh ? "按键与快捷键" : "Button shortcuts")).font(.system(size: 15, weight: .semibold))
+                        Spacer()
+                        if desk.usesDictation {
+                            Text(zh ? "听写" : "Dictation").foregroundStyle(.secondary)
+                        }
+                        Image(systemName: "chevron.right").font(.caption.bold()).foregroundStyle(.secondary)
+                    }.contentShape(Rectangle())
+                }.buttonStyle(.plain)
+            }
+            Spacer(minLength: tight ? 8 : 26)
+            HStack {
+                Text(zh ? "输入电平" : "Input level").font(.system(size: 15, weight: .semibold))
+                Spacer()
+                Text(desk.usesInput ? (zh ? "输出 48 kHz  ·  单声道" : "Output 48 kHz  ·  Mono") : (zh ? "48 kHz  ·  单声道" : "48 kHz  ·  Mono"))
+                    .font(.callout).foregroundStyle(.secondary)
+            }
+            AudioMeter(desk: desk, compact: false).padding(.top, tight ? 7 : 13)
+            Spacer(minLength: tight ? 8 : 17)
+            Text(desk.detail)
+                .font(.callout).foregroundStyle(desk.message == nil ? Color.secondary : .orange)
+                .fixedSize(horizontal: false, vertical: true)
+                .frame(minHeight: tight ? 16 : 34, alignment: .bottomLeading)
         }
     }
 }

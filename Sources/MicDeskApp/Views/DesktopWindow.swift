@@ -264,6 +264,8 @@ struct DeskMenu: View {
                 Divider()
                 RouteToggle(desk: desk, compact: true, dismissMenu: { dismiss() })
             }
+            SoundReminder(desk: desk)
+            PermissionReminder(desk: desk, dismissMenu: { dismiss() })
             AudioMeter(desk: desk, compact: true)
             if desk.usesInput || desk.trial || desk.linkFailed || desk.needsAccess || desk.message != nil || desk.dictationNotice != nil || desk.lastSaved != nil || desk.reconnecting || (desk.active && !desk.ready) {
                 Text(desk.detail).font(.callout).foregroundStyle(.secondary)
@@ -293,6 +295,7 @@ struct DeskMenu: View {
                     .keyboardShortcut("q").disabled(desk.shelf.busy)
             }.buttonStyle(.plain).foregroundStyle(.secondary)
         }
+        .onAppear { desk.refreshPermissions() }
         .frame(width: 306)
         .padding(18)
         .preferredColorScheme(theme.scheme)

@@ -198,3 +198,68 @@ private func isolatedMicDock(_ operation: (UserDefaults) throws -> Void) throws 
     #expect(dock.setOpen(.settings, false) == .regular)
     #expect(dock.setOpen(.desktop, false) == .accessory)
 }
+
+@Test @MainActor func returningUsersSeeOnlyPermissionsForEnabledFeatures() throws {
+    try isolatedMicDock { prefs in
+        @MainActor final class Access {
+            var reading = PermissionReadings(microphone: .pending, accessibility: false)
+        }
+        let access = Access()
+        prefs.set(true, forKey: DesktopOption.setupComplete)
+        prefs.set("dictate", forKey: "link.DJI Mic 2.single")
+        let inventory = DeviceInventory(authorization: { .denied }, inspect: { .init() })
+        let desk = DeskController(preferences: prefs, inventory: inventory, readPermissions: { access.reading })
+        desk.launch(recordings: false)
+        #expect(desk.page == .device(.second))
+        #expect(desk.missingPermissions == [.bluetooth, .accessibility])
+        desk.singleAction = .record
+        #expect(desk.missingPermissions == [.bluetooth])
+        desk.choose(.input(nil))
+        #expect(desk.missingPermissions == [.microphone])
+        desk.singleAction = .dictate
+        #expect(desk.missingPermissions == [.microphone, .accessibility])
+        access.reading = .init(microphone: .allowed, accessibility: true)
+        desk.refreshPermissions()
+        #expect(desk.missingPermissions.isEmpty)
+        access.reading = .init(microphone: .allowed, accessibility: false)
+        desk.refreshPermissions()
+        #expect(desk.missingPermissions == [.accessibility])
+        #expect(!desk.active && !desk.systemInput && !desk.recording)
+        desk.choose(.demo)
+        #expect(desk.missingPermissions.isEmpty)
+    }
+}
+
+@Test @MainActor func soundWarningFollowsBothSystemDevicesEvenBeforeCapture() throws {
+    try isolatedMicDock { prefs in
+        @MainActor final class Audio {
+            var routes = DeviceInventory.Snapshot()
+        }
+        let audio = Audio()
+        let inventory = DeviceInventory(authorization: { .allowedAlways }, inspect: { audio.routes })
+        let desk = DeskController(preferences: prefs, inventory: inventory)
+        desk.launch(recordings: false)
+        #expect(desk.page == .setup && desk.soundWarning == nil)
+        audio.routes.outputIsMic = true
+        inventory.refresh()
+        #expect(desk.soundWarning == .output)
+        audio.routes.inputIsMic = true
+        inventory.refresh()
+        #expect(desk.soundWarning == .both)
+        #expect(desk.soundWarning?.hasOutput == true && desk.soundWarning?.hasInput == true)
+        desk.finishSetup()
+        #expect(desk.soundWarning == .both)
+        audio.routes.outputIsMic = false
+        inventory.refresh()
+        #expect(desk.soundWarning == .input && desk.soundWarning?.hasOutput == false)
+        audio.routes.inputIsMic = false
+        inventory.refresh()
+        #expect(desk.soundWarning == nil && !desk.active)
+    }
+}
+
+@Test func accessibilityInstructionsFollowSystemNames() {
+    #expect(MicPermission.accessibilityPane(false, os: .init(majorVersion: 26, minorVersion: 4, patchVersion: 0)) == "Accessibility")
+    #expect(MicPermission.accessibilityPane(false, os: .init(majorVersion: 27, minorVersion: 2, patchVersion: 0)) == "Device Control and Data Access")
+    #expect(MicPermission.accessibilityPane(true, os: .init(majorVersion: 27, minorVersion: 3, patchVersion: 0)) == "系统与App保护覆盖")
+}

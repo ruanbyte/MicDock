@@ -164,6 +164,23 @@ private func waitUntil(_ condition: @MainActor () -> Bool) async throws {
         }, width: 400, height: 48, filename: dark ? "charge-dark.png" : "charge-light.png", dark: dark)
     }
     let audioDevice = MicEndpoint(id: "offline", deviceID: 8, name: "DJI-MIC2-000001", transport: kAudioDeviceTransportTypeBluetooth)
+    let warnings = DeskController(preferences: defaults, inventory: DeviceInventory(authorization: { .allowedAlways }, inputs: { [audioDevice] }, inspect: {
+        var snapshot = DeviceInventory.Snapshot()
+        snapshot.addPaired(name: audioDevice.name, connected: true, address: "offline")
+        snapshot.inputIsMic = true
+        snapshot.outputIsMic = true
+        return snapshot
+    }), readPermissions: { .init(microphone: .pending, accessibility: false) })
+    warnings.inventory.refresh()
+    warnings.singleAction = .dictate
+    for dark in [false, true] {
+        let lang = dark ? "en" : "zh"
+        warnings.language = dark ? .en : .zh
+        try render(SetupView(desk: warnings), width: 852, height: 562, filename: "guide-\(lang).png", dark: dark)
+        try render(DesktopWindow(desk: warnings), width: 852, height: 562, filename: "warnings-\(lang).png", dark: dark)
+        try render(DeskMenu(desk: warnings), width: 342, height: 590, filename: "warnings-menu-\(lang).png", dark: dark)
+    }
+    warnings.singleAction = .off
     let ready = DeskController(preferences: defaults, inventory: DeviceInventory(authorization: { .allowedAlways }, inputs: { [audioDevice] }, inspect: {
         var state = DeviceInventory.Snapshot()
         state.addPaired(name: audioDevice.name, connected: true, address: "offline")
@@ -191,7 +208,7 @@ private func waitUntil(_ condition: @MainActor () -> Bool) async throws {
         let missing = DriverSnapshot(disk: .absent, included: release, live: false,
                                      liveName: nil, defaultInput: false, inUse: false)
         for driver in [current, missing] {
-            try render(MaintenanceForm(desk: ready, snapshot: driver, version: "0.9.4"), width: 516, height: 380,
+            try render(MaintenanceForm(desk: ready, snapshot: driver, version: "0.9.6"), width: 516, height: 380,
                        filename: "driver-\(driver.status)-\(suffix).png", dark: dark)
         }
     }

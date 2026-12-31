@@ -1,4 +1,18 @@
-# MicDock 0.9.5
+# MicDock 0.9.6
+
+[Download for Mac](https://github.com/ruanbyte/MicDock/releases/download/v0.9.6/MicDock-0.9.6-arm64.dmg) · [简体中文](#简体中文) · [LC3plus patent notice](Docs/Licensing.md)
+
+- Check Bluetooth, Microphone and Accessibility access during setup. Returning users see a reminder when a feature needs permission.
+- If the Mac sends sound to a Bluetooth mic, MicDock points you to Sound settings. Each app can choose its own input. Apps using the physical mic bypass MicDock’s mute control.
+- On 0.9.5, finish capture and click **Update** or use **Settings → App & Driver → Check for Updates**.
+
+## 简体中文
+
+- 首次引导列出蓝牙、麦克风、辅助功能的用途与授权状态。老用户缺少当前功能所需的权限时，主窗口和菜单栏会提醒。
+- Mac 将声音输出到蓝牙麦克风时，可直接打开声音设置改用耳机或扬声器。每个 App 都可单独选输入，直接使用实体麦克风的 App 不受 MicDock 静音控制。
+- 0.9.5 用户请先结束收音，再点「更新」，或前往「设置 → 应用与驱动 → 检查更新」。
+
+## MicDock 0.9.5
 
 [Download for Mac](https://github.com/ruanbyte/MicDock/releases/download/v0.9.5/MicDock-0.9.5-arm64.dmg) · [简体中文](#简体中文) · [LC3plus patent notice](Docs/Licensing.md)
 
@@ -6,7 +20,7 @@
 - MicDock checks GitHub at launch and every four hours. Choose **Update** in the main window or menu bar to review a new version. Downloads and installation require your approval.
 - Finish recording or dictation before installing. Change automatic checks or check manually in **Settings → App & Driver**.
 
-## 简体中文
+### 0.9.5 简体中文
 
 - 0.9.4 用户请退出 MicDock，[下载新版](https://github.com/ruanbyte/MicDock/releases/download/v0.9.5/MicDock-0.9.5-arm64.dmg)并替换「应用程序」中的旧版。这次无需重装虚拟麦克风驱动。
 - 启动时及每 4 小时自动向 GitHub 检查更新。主窗口和菜单栏出现「更新」按钮后，点击查看新版，确认后才会下载和安装。

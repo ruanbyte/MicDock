@@ -41,6 +41,8 @@ final class DeviceInventory: NSObject, CBCentralManagerDelegate {
     @ObservationIgnored private var rejected = Set<String>()
     @ObservationIgnored private var watchers: [String: IOBluetoothUserNotification] = [:]
     private let observesSystem: Bool
+    @ObservationIgnored private var routeListener: AudioObjectPropertyListenerBlock?
+    private let routes = [kAudioHardwarePropertyDefaultInputDevice, kAudioHardwarePropertyDefaultOutputDevice]
 
     // A failed page can leave isConnected true. Require a down edge or a
     // successful explicit retry before trusting the same address again.
@@ -97,6 +99,20 @@ final class DeviceInventory: NSObject, CBCentralManagerDelegate {
 
     func start() {
         guard monitor == nil else { return }
+        if observesSystem {
+            let block: AudioObjectPropertyListenerBlock = { [weak self] _, _ in
+                Task { @MainActor in
+                    guard let self, self.monitor != nil else { return }
+                    self.refreshRoutes()
+                }
+            }
+            routeListener = block
+            for selector in routes {
+                var address = AudioObjectPropertyAddress(mSelector: selector, mScope: kAudioObjectPropertyScopeGlobal,
+                                                         mElement: kAudioObjectPropertyElementMain)
+                AudioObjectAddPropertyListenerBlock(AudioHardwareSystem.shared.id, &address, .main, block)
+            }
+        }
         monitor = Task { [weak self] in
             while !Task.isCancelled {
                 do { try await Task.sleep(for: .seconds(4), tolerance: .milliseconds(500)) }
@@ -109,6 +125,14 @@ final class DeviceInventory: NSObject, CBCentralManagerDelegate {
     }
 
     func stop() {
+        if let block = routeListener {
+            for selector in routes {
+                var address = AudioObjectPropertyAddress(mSelector: selector, mScope: kAudioObjectPropertyScopeGlobal,
+                                                         mElement: kAudioObjectPropertyElementMain)
+                AudioObjectRemovePropertyListenerBlock(AudioHardwareSystem.shared.id, &address, .main, block)
+            }
+            routeListener = nil
+        }
         monitor?.cancel()
         monitor = nil
         observeDisconnects([])
@@ -125,6 +149,9 @@ final class DeviceInventory: NSObject, CBCentralManagerDelegate {
         if access != current { access = current }
         if current != .notDetermined { request = nil }
         var next = current == .allowedAlways ? inspect() : Snapshot()
+        // System audio defaults are readable before Bluetooth permission.
+        // Never query paired devices without that separate authorization.
+        if observesSystem { Self.readRoutes(into: &next) }
         let online = Set(next.peers.filter { $0.connected }.map { $0.id })
         if observesSystem && monitor != nil { observeDisconnects(online) }
         rejected.formIntersection(online)
@@ -163,6 +190,16 @@ final class DeviceInventory: NSObject, CBCentralManagerDelegate {
         for device in IOBluetoothDevice.pairedDevices() as? [IOBluetoothDevice] ?? [] {
             result.addPaired(name: device.name, connected: device.isConnected(), address: device.addressString)
         }
+        return result
+    }
+
+    private func refreshRoutes() {
+        var next = snapshot
+        Self.readRoutes(into: &next)
+        if snapshot != next { snapshot = next }
+    }
+
+    private static func readRoutes(into result: inout Snapshot) {
         func matches(_ device: AudioHardwareDevice?) -> Bool {
             guard let device, let transport = try? device.transportType,
                   let name = try? device.name else { return false }
@@ -171,6 +208,5 @@ final class DeviceInventory: NSObject, CBCentralManagerDelegate {
         let system = AudioHardwareSystem.shared
         result.inputIsMic = matches(try? system.defaultInputDevice)
         result.outputIsMic = matches(try? system.defaultOutputDevice)
-        return result
     }
 }

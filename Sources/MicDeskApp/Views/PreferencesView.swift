@@ -1,4 +1,3 @@
-import AVFoundation
 import ServiceManagement
 import SwiftUI
 
@@ -148,54 +147,9 @@ struct ControlPreferences: View {
 
 struct PermissionPreferences: View {
     let desk: DeskController
-    @State private var audio = AVCaptureDevice.authorizationStatus(for: .audio)
-    @State private var accessibility = DictationChord.allowed
-    private var zh: Bool { desk.zh }
-
     var body: some View {
         Form {
-            permission(zh ? "蓝牙" : "Bluetooth", enabled: desk.inventory.access == .allowedAlways,
-                       note: zh ? "查看、连接蓝牙麦克风。不需要时可使用 USB 接收器。" :
-                            "Find and connect Bluetooth mics. USB receivers work without it.") {
-                if desk.inventory.access == .notDetermined { desk.inventory.requestAccess() }
-                else { DiagnosticCheck.Settings.bluetoothPrivacy.open() }
-            }
-            permission(zh ? "麦克风" : "Microphone", enabled: audio == .authorized,
-                       note: zh ? "通过 USB 或系统音频输入收音时使用。蓝牙直连不需要此权限。" :
-                            "For USB and macOS audio inputs. Direct Bluetooth works without it.") {
-                if audio == .notDetermined {
-                    Task {
-                        _ = await AVCaptureDevice.requestAccess(for: .audio)
-                        audio = AVCaptureDevice.authorizationStatus(for: .audio)
-                    }
-                } else { DiagnosticCheck.Settings.microphone.open() }
-            }
-            permission(zh ? "辅助功能" : "Accessibility", enabled: accessibility,
-                       note: zh ? "使用听写快捷键和核对发送目标。仅录音无需开启。" :
-                            "For dictation shortcuts and checking where a message would go. Optional for recording.") {
-                if !accessibility { _ = CGRequestPostEventAccess() }
-                if accessibility || !DictationChord.allowed { DiagnosticCheck.Settings.accessibility.open() }
-                accessibility = DictationChord.allowed
-            }
-        }
-        .formStyle(.grouped)
-        .onReceive(NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification)) { _ in
-            audio = AVCaptureDevice.authorizationStatus(for: .audio)
-            accessibility = DictationChord.allowed
-        }
-    }
-
-    private func permission(_ title: String, enabled: Bool, note: String, action: @escaping () -> Void) -> some View {
-        Section {
-            HStack {
-                Text(title)
-                Spacer()
-                if enabled {
-                    Label(zh ? "已允许" : "Allowed", systemImage: "checkmark.circle.fill")
-                        .foregroundStyle(.secondary)
-                }
-                Button(enabled ? (zh ? "管理…" : "Manage…") : (zh ? "设置…" : "Set up…"), action: action)
-            }
-        } footer: { Text(note).fixedSize(horizontal: false, vertical: true) }
+            Section { PermissionList(desk: desk, manage: true).padding(.vertical, 8) }
+        }.formStyle(.grouped)
     }
 }

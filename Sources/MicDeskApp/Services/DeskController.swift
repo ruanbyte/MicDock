@@ -61,6 +61,24 @@ final class DeskController {
     private(set) var page: DeskPage
     let driver = DriverMaintenance()
     let updates = MicDockUpdates()
+    private let readPermissions: @MainActor () -> PermissionReadings
+    private(set) var permissions: PermissionReadings
+
+    func refreshPermissions() {
+        let current = readPermissions()
+        guard permissions != current else { return }
+        let changed = permissions.accessibility != current.accessibility
+        permissions = current
+        if changed {
+            composerAccess?.configure([])
+            refreshAppAccess()
+        }
+    }
+
+    var soundWarning: SoundWarning? {
+        guard live else { return nil }
+        return SoundWarning(input: inventory.inputIsMic, output: inventory.outputIsMic)
+    }
     enum PreferencesTab: Hashable { case general, controls, permissions, maintenance }
     var preferencesTab = PreferencesTab.general
     var inputName: String { driver.snapshot?.liveName ?? "MicDock" }
@@ -97,7 +115,10 @@ final class DeskController {
             if recordedSeconds != seconds { recordedSeconds = seconds }
             let reading = sample.hasClients && sample.systemActive
             if hasReader != reading { hasReader = reading }
-            if hasFrames != (sample.frames > 0) { hasFrames = sample.frames > 0 }
+            if hasFrames != (sample.frames > 0) {
+                hasFrames = sample.frames > 0
+                if hasFrames && usesInput && permissions.microphone != .allowed { refreshPermissions() }
+            }
         }
     }
     private(set) var active = false
@@ -638,7 +659,8 @@ final class DeskController {
         }
         if sent { dictationNotice = nil }
         else if !DictationChord.allowed {
-            dictationNotice = zh ? "请在辅助功能中允许 MicDock。" : "Allow MicDock in Accessibility."
+            dictationNotice = nil
+            refreshPermissions()
         } else {
             dictationNotice = zh ? "请松开修饰键，在目标应用中重试。" : "Release modifier keys and try again in the target app."
         }
@@ -879,12 +901,15 @@ final class DeskController {
 
     init(preferences: UserDefaults = .standard,
          inventory: DeviceInventory = DeviceInventory(),
+         readPermissions: @escaping @MainActor () -> PermissionReadings = PermissionReadings.current,
          engine: DeskEngine = DeskEngine(computeSpectrum: false),
          changeLink: @escaping @Sendable (BluetoothPeer) async -> Bool = BluetoothLink.change,
          recordingsDirectory: URL = DeskController.libraryDirectory(in: .musicDirectory),
          postChord: @escaping @MainActor (DictationChord) -> Bool = { $0.post() },
          makeInput: @escaping @MainActor (MicEndpoint) -> any InputCapture = { EndpointCapture(endpoint: $0) },
          makeRadio: @escaping @MainActor () -> any CaptureRadio = { LabController() }) {
+        self.readPermissions = readPermissions
+        permissions = readPermissions()
         self.changeLink = changeLink
         self.engine = engine
         self.recordingsDirectory = recordingsDirectory
@@ -1081,12 +1106,6 @@ final class DeskController {
             return zh ? "录音已保存到录音库。" : "Saved to Recordings."
         }
         if !active || startingFile || recordingPaused { return captureDetail }
-        if bluetooth && inventory.outputIsMic {
-            return zh ? "系统声音正输出到麦克风，请检查声音设置。" : "Audio is routed to a microphone. Check Sound settings."
-        }
-        if bluetooth && systemInput && inventory.inputIsMic {
-            return zh ? "系统正在用蓝牙麦克风。请在目标应用选择 \(inputName) 虚拟输入。" : "Bluetooth mic selected. Choose the \(inputName) input in your app."
-        }
         return captureDetail
     }
 
@@ -1321,6 +1340,7 @@ final class DeskController {
         pausedByUser = false
         radio?.lostLink = nil
         monitor?.cancel()
+        if capture != nil && permissions.microphone == .pending { refreshPermissions() }
         let inputFailure = capture?.message
         capture?.interrupted = nil
         capture?.stop()

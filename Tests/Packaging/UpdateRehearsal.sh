@@ -41,7 +41,7 @@ print(key.publicKey.rawRepresentation.base64EncodedString())' "$work/key" > "$wo
 umask 022
 url="http://127.0.0.1:$(cat "$work/port")/ruanbyte/MicDock/releases"
 plutil -create xml1 "$plist"
-for pair in CFBundleIdentifier:"$id" CFBundleName:UpdateProbe CFBundleExecutable:UpdateProbe CFBundleVersion:34 \
+for pair in CFBundleIdentifier:"$id" CFBundleName:UpdateProbe CFBundleExecutable:UpdateProbe CFBundleVersion:35 \
     CFBundlePackageType:APPL CFBundleShortVersionString:0.9.5 LSMinimumSystemVersion:26.0 \
     SUPublicEDKey:"$(cat "$work/public")" SUFeedURL:"$url/latest/download/appcast.xml"; do
     plutil -insert "${pair%%:*}" -string "${pair#*:}" "$plist"
@@ -64,7 +64,7 @@ codesign --sign - "$app"
 mkdir "$work/stage"
 next="$work/stage/UpdateProbe.app"
 ditto "$app" "$next"
-plutil -replace CFBundleVersion -string 35 "$next/Contents/Info.plist"
+plutil -replace CFBundleVersion -string 36 "$next/Contents/Info.plist"
 plutil -replace CFBundleShortVersionString -string 0.9.6 "$next/Contents/Info.plist"
 codesign --force --sign - "$next"
 disk="$archives/MicDock-0.9.6-arm64.dmg"
@@ -82,6 +82,6 @@ for i in {1..100}; do
     if [[ -f "$work/restarted" ]]; then break; fi
     sleep .1
 done
-[[ "$(cat "$work/restarted")" == 0.9.6 && "$(plutil -extract CFBundleVersion raw "$plist")" == 35 ]]
+[[ "$(cat "$work/restarted")" == 0.9.6 && "$(plutil -extract CFBundleVersion raw "$plist")" == 36 ]]
 codesign --verify --deep --strict "$app"
 echo "Sparkle passed • scheduled reminder, busy guard, cancellation, DMG install and relaunch"

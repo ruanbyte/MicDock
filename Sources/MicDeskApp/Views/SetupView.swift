@@ -3,7 +3,7 @@ import MicDeskStudio
 import SwiftUI
 
 struct SetupView: View {
-    enum Step: Int, CaseIterable { case connect, audio, buttons }
+    enum Step: Int, CaseIterable { case permissions, connect, audio, buttons }
     let desk: DeskController
     @State private var step: Step
     @State private var failedToOpen = false
@@ -11,13 +11,14 @@ struct SetupView: View {
     @Environment(\.colorScheme) private var scheme
     private var zh: Bool { desk.zh }
 
-    init(desk: DeskController, startingAt step: Step = .connect) {
+    init(desk: DeskController, startingAt step: Step = .permissions) {
         self.desk = desk
         _step = State(initialValue: step)
     }
 
     private var title: String {
         switch step {
+        case .permissions: zh ? "设置访问权限" : "Set up permissions"
         case .connect: zh ? "连接麦克风" : "Connect your mic"
         case .audio: zh ? "声音与听写" : "Sound and Dictation"
         case .buttons: zh ? "用按键开始听写" : "Dictate with a button"
@@ -48,9 +49,14 @@ struct SetupView: View {
                     Spacer()
                     Text("\(step.rawValue + 1) / \(Step.allCases.count)")
                         .monospacedDigit().foregroundStyle(.secondary)
-                        .accessibilityLabel(zh ? "第 \(step.rawValue + 1) 步，共三步" : "Step \(step.rawValue + 1) of 3")
+                        .accessibilityLabel(zh ? "第 \(step.rawValue + 1) 步，共\(Step.allCases.count) 步" : "Step \(step.rawValue + 1) of \(Step.allCases.count)")
                 }
                 if !showModel { device.padding(.top, 18) }
+                if desk.soundWarning != nil {
+                    SoundReminder(desk: desk)
+                        .padding(.vertical, 12)
+                    Divider()
+                }
                 Spacer(minLength: 16)
                 ViewThatFits(in: .vertical) {
                     content.fixedSize(horizontal: false, vertical: true)
@@ -64,7 +70,7 @@ struct SetupView: View {
             .frame(maxWidth: .infinity)
         }
         .onChange(of: desk.inventory.connected) { _, _ in
-            if step == .connect { desk.suggestConnectedDevice() }
+            if step == .connect || step == .permissions { desk.suggestConnectedDevice() }
         }
         .alert(zh ? "无法打开系统设置" : "Couldn’t open System Settings", isPresented: $failedToOpen) {
             Button(zh ? "好" : "OK") {}
@@ -76,6 +82,10 @@ struct SetupView: View {
             Text(title).font(.system(size: 26, weight: .semibold)).tracking(-0.55)
                 .accessibilityAddTraits(.isHeader)
             switch step {
+            case .permissions:
+                note(zh ? "只开启你要用的功能。授权不会开始收音，稍后也能在「设置 → 权限」中更改。" :
+                          "Choose the features you need. Granting access won’t turn on your mic. You can make changes in Settings → Permissions.")
+                PermissionList(desk: desk)
             case .connect: connect
             case .audio: audio
             case .buttons: buttons
@@ -94,6 +104,10 @@ struct SetupView: View {
                 SourceRow(desk: desk)
             }
         } else {
+            if desk.usesInput && desk.permissions.microphone != .allowed {
+                PermissionRow(desk: desk, permission: .microphone)
+                Divider()
+            }
             if desk.bluetooth && !desk.inventory.paired.contains(desk.model) {
                 note(zh ? "选择你的型号。首次连接请先在 Mac 的蓝牙设置中配对。" :
                             "Choose your model. For the first connection, pair it in Bluetooth settings.")
@@ -122,11 +136,11 @@ struct SetupView: View {
     }
 
     @ViewBuilder private var audio: some View {
-        note(zh ? "这些设置都可选。MicDock 不会替你切换设备。" :
-                  "These settings are optional. MicDock won’t change them for you.")
+        note(zh ? "蓝牙连接后，Mac 可能把输入和输出都切到麦克风。请分别检查这两项。" :
+                  "Connecting a Bluetooth mic can change both input and output. Check each setting separately.")
         setting("mic", zh ? "声音 → 输入" : "Sound → Input",
-                zh ? "只在一个应用里选 \(desk.inputName)，其他应用不受影响。设为系统默认更省事，但虚拟麦克风关闭时，跟随默认输入的应用会收到静音。" :
-                    "Pick \(desk.inputName) in one app to leave others alone. As the Mac default, it works across apps, but they get silence when the virtual mic is off.",
+                zh ? "系统输入只是默认值。可以只在某个 App 里选 \(desk.inputName)。直接用实体麦克风的 App 不受 \(desk.inputName) 静音控制。" :
+                    "Each app can override the Mac default. Select \(desk.inputName) in the app you want to mute. Apps using the physical mic bypass \(desk.inputName) mute.",
                 .sound)
         setting("speaker.wave.2", zh ? "声音 → 输出" : "Sound → Output",
                 zh ? "保留耳机或扬声器。选到发射器可能听不见声音。" :
@@ -151,10 +165,9 @@ struct SetupView: View {
                     .font(.callout).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
             }
             Divider()
-            Label(zh ? "听写与发送确认" : "Dictation and Review & Send", systemImage: "paperplane")
-                .font(.headline)
-            note(zh ? "控制其他应用需要辅助功能权限。发送前会再次确认整个输入框的内容。只录音不需要授权。" :
-                     "Shortcuts use Accessibility. Review & Send asks you to confirm the entire draft before sending. Recording needs no Accessibility access.")
+            PermissionRow(desk: desk, permission: .accessibility)
+            note(zh ? "使用「检查并发送」时，发送前会请你确认整个输入框的内容。" :
+                     "Review & Send asks you to confirm the entire draft before sending.")
             Button(zh ? "设置按键…" : "Set up buttons…") { desk.finishSetup(buttons: true) }
         }
         note(zh ? "以后可在齿轮菜单重新打开引导或运行自查。" :
@@ -181,8 +194,8 @@ struct SetupView: View {
 
     private var navigation: some View {
         HStack(spacing: 16) {
-            if step != .connect {
-                Button(zh ? "上一步" : "Back") { step = step == .buttons ? .audio : .connect }
+            if step != .permissions {
+                Button(zh ? "上一步" : "Back") { step = Step(rawValue: step.rawValue - 1) ?? .permissions }
                     .buttonStyle(.plain)
             }
             Spacer()
@@ -192,6 +205,7 @@ struct SetupView: View {
             }
             Button {
                 switch step {
+                case .permissions: step = .connect
                 case .connect: step = .audio
                 case .audio: step = .buttons
                 case .buttons: desk.finishSetup()

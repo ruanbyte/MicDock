@@ -59,6 +59,7 @@ final class DesktopDelegate: NSObject, NSApplicationDelegate {
 
     func applicationDidBecomeActive(_ notification: Notification) {
         desk.inventory.refresh()
+        desk.refreshPermissions()
         desk.driver.refresh()
     }
 

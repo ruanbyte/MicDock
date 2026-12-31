@@ -19,6 +19,8 @@ struct TroubleshootView: View {
                 settings()
             case .input: desk.select(.device(desk.model))
             case .buttons: showButtons()
+            case .settings(.accessibility):
+                Task { failedToOpen = !(await desk.requestPermission(.accessibility)) }
             case .settings(let settings): failedToOpen = !settings.open()
             }
         }
