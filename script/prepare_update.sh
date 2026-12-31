@@ -48,7 +48,10 @@ print(archive.attrib[s + "edSignature"])
 PY
 )
 "$tools/sign_update" --account "$account" --verify "$disk" "$signature"
-cp Docs/Licensing.md "$notice"
+# Keep the standalone notice readable outside the source tree.
+grep -q '^## 技术与许可依据' Docs/Licensing.md
+sed '/^## 技术与许可依据/,$d' Docs/Licensing.md > "$notice"
+printf '[Technical details / 技术与许可依据](https://github.com/%s/blob/%s/Docs/Licensing.md)\n' "$repo" "$tag" >> "$notice"
 mv "$feed" "$dir/appcast.xml"
 echo "Verified $tag ($build) • $dir"
 if [[ $# == 3 ]]; then
