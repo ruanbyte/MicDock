@@ -7,11 +7,11 @@
   Take calls, dictate with the Link button and record WAV files from the menu bar.
 </p>
 <p align="center">
-  <a href="https://github.com/ruanbyte/MicDock/releases/download/v0.9.4/MicDock-0.9.4-arm64.dmg"><strong>Download for Mac ↓</strong></a> &nbsp; · &nbsp;
-  <a href="https://github.com/ruanbyte/MicDock/releases/tag/v0.9.4">Release notes</a> &nbsp; · &nbsp;
+  <a href="https://github.com/ruanbyte/MicDock/releases/download/v0.9.5/MicDock-0.9.5-arm64.dmg"><strong>Download for Mac ↓</strong></a> &nbsp; · &nbsp;
+  <a href="https://github.com/ruanbyte/MicDock/releases/tag/v0.9.5">Release notes</a> &nbsp; · &nbsp;
   <a href="README.zh-CN.md" lang="zh-CN">简体中文</a>
   <br>
-  <sub>0.9.4 preview &nbsp; · &nbsp; Apple silicon &nbsp; · &nbsp; macOS 26+ &nbsp; · &nbsp; Notarized by Apple</sub>
+  <sub>0.9.5 &nbsp; · &nbsp; Apple silicon &nbsp; · &nbsp; macOS 26+ &nbsp; · &nbsp; Notarized by Apple</sub>
 </p>
 
 <p align="center">
@@ -46,7 +46,7 @@ This demo pairs MicDock’s actual prompts with a simulated draft. It shows the 
 
 ## Get started
 
-1. **Install MicDock.** [Download the DMG](https://github.com/ruanbyte/MicDock/releases/download/v0.9.4/MicDock-0.9.4-arm64.dmg), drag MicDock to Applications, eject the disk image and launch the app. Quit any older copy from the menu bar first.
+1. **Install MicDock.** [Download the DMG](https://github.com/ruanbyte/MicDock/releases/download/v0.9.5/MicDock-0.9.5-arm64.dmg), drag MicDock to Applications, eject the disk image and launch the app. Quit any older copy from the menu bar first. If you’re on 0.9.4, replace the app once. From 0.9.5 on, click **Update** in the main window or menu bar when a new version is available.
 2. **Connect your mic.** Click the model name in MicDock. For Bluetooth, pair once in **System Settings → Bluetooth**, then click **Connect** in MicDock. For USB, plug in the receiver with a data cable and select it under **Source**.
 3. **Choose where audio goes.** A connected mic stays in standby until you turn on the virtual microphone or start a recording. You can do both at once.
 
@@ -152,7 +152,7 @@ Disable auto-send in any external dictation tool. In WeChat, match the send key 
 
 Audio routing and WAV recording run locally. New recordings go to `~/Music/MicDock/`. Existing users may keep `~/Music/MicDesk/`. The library keeps the latest 50 entries. Removing an entry leaves its file on disk. Moving a verified file to Trash requires confirmation.
 
-For built-in dictation or Review & Send, MicDock may read and compare the current draft and, when needed, the chat title in memory. It does not log that text. The selected dictation service handles transcription and may process audio in the cloud. Local performance history covers up to seven days. The default source build has no online updater.
+For built-in dictation or Review & Send, MicDock may read and compare the current draft and, when needed, the chat title in memory. It does not log that text. The selected dictation service handles transcription and may process audio in the cloud. Local performance history covers up to seven days. The official app checks GitHub for updates at launch and every four hours. Turn this off in **Settings → App & Driver**. The default source build has no online updater.
 
 ## Troubleshooting
 
@@ -177,7 +177,7 @@ swift test -c release -j 4
 ./script/build_and_run.sh --preview-local
 ```
 
-Open `dist/Preview-0.9.4/MicDock.app` after quitting any running copy. The build does not install the driver. Running the script with no arguments starts the read-only device probe. Use `--installer` for local PKG files. See the [release guide](Docs/Release.md) for the DMG, source export and verification steps.
+Open `dist/Preview-0.9.5/MicDock.app` after quitting any running copy. The build does not install the driver. Running the script with no arguments starts the read-only device probe. Use `--installer` for local PKG files. See the [release guide](Docs/Release.md) for the DMG, source export and verification steps.
 
 Further reading in Simplified Chinese
 

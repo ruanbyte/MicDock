@@ -19,6 +19,10 @@ case "${1:-run}" in
       echo "请先退出正在运行的 ${product}，保留当前试听和测试结果。" >&2
       exit 1
     fi
+    if [[ "$product" == MicDock && -n "${MICDOCK_APPLICATION_IDENTITY:-}" ]]; then
+      # Never ship an offline build or an accidental staging channel.
+      source script/update_channel.sh
+    fi
     swift build -j 4 -c release --product "$product"
     binary="$(swift build -c release --show-bin-path)/$product"
     mkdir -p dist

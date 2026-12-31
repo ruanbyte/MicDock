@@ -245,9 +245,19 @@ struct DeskMenu: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 15) {
-            VStack(alignment: .leading, spacing: 6) {
-                DeviceChoice(desk: desk, compact: true)
-                LiveStatus(desk: desk)
+            HStack {
+                VStack(alignment: .leading, spacing: 6) {
+                    DeviceChoice(desk: desk, compact: true)
+                    LiveStatus(desk: desk)
+                }
+                if let version = desk.updates.pendingVersion {
+                    Spacer(minLength: 0)
+                    UpdateOffer(version: version, zh: zh, enabled: desk.updates.canCheck) {
+                        dismiss()
+                        NSApp.activate()
+                        desk.updates.check()
+                    }
+                }
             }
             SourceRow(desk: desk)
             if desk.live {

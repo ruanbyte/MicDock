@@ -25,13 +25,21 @@ struct DevicePanel: View {
                 .background((dark ? Color.graphite : .porcelain).ignoresSafeArea())
             }
             VStack(alignment: .leading, spacing: 0) {
-                HStack(spacing: 16) {
-                    MicDockTitle()
-                    Spacer()
+                HStack(spacing: desk.updates.pendingVersion == nil ? 16 : 10) {
+                    MicDockTitle().fixedSize()
+                    Spacer(minLength: 0)
+                    if let version = desk.updates.pendingVersion {
+                        UpdateOffer(version: version, zh: zh, enabled: desk.updates.canCheck, review: desk.updates.check)
+                    }
                     Button { desk.select(.recordings) } label: {
-                        Label(zh ? "录音库" : "Recordings", systemImage: "waveform")
-                            .font(.system(size: 14, weight: .medium))
+                        ViewThatFits(in: .horizontal) {
+                            Label(zh ? "录音库" : "Recordings", systemImage: "waveform").fixedSize()
+                            Image(systemName: "waveform")
+                        }
+                        .font(.system(size: 14, weight: .medium))
                     }.buttonStyle(.plain).keyboardShortcut("l", modifiers: .command)
+                        .accessibilityLabel(zh ? "录音库" : "Recordings")
+                        .help(zh ? "录音库" : "Recordings")
                     PreferencesMenu(desk: desk)
                 }
                 if !showModel {

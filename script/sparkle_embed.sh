@@ -32,7 +32,7 @@ import Foundation
 let env = ProcessInfo.processInfo.environment
 guard let feed = env["MICDOCK_FEED_URL"], let url = URL(string: feed, encodingInvalidCharacters: false),
       url.scheme == "https", let host = url.host, !host.isEmpty,
-      url.user == nil, url.password == nil, url.fragment == nil, (1...65535).contains(url.port ?? 443),
+      url.user == nil, url.password == nil, url.fragment == nil, (url.port ?? 443) == 443, url.query == nil,
       let key = env["MICDOCK_PUBLIC_ED_KEY"], let data = Data(base64Encoded: key),
       data.count == 32, data.base64EncodedString() == key, data.contains(where: { $0 != 0 })
 else { exit(1) }' || fail "expected an HTTPS feed and a base64-encoded 32-byte public key"
@@ -93,8 +93,11 @@ codesign --verify --deep --strict "$framework"
 plutil -insert SUFeedURL -string "$feed" "$plist"
 plutil -insert SUPublicEDKey -string "$key" "$plist"
 plutil -insert SUVerifyUpdateBeforeExtraction -bool true "$plist"
+plutil -insert SURequireFeedBundleIdentifier -bool true "$plist"
 plutil -insert SURequireSignedFeed -bool true "$plist"
-plutil -insert SUEnableAutomaticChecks -bool false "$plist"
+plutil -insert SUEnableAutomaticChecks -bool true "$plist"
+plutil -insert SUScheduledCheckInterval -integer 14400 "$plist"
+plutil -insert SUAllowsPackageUpdates -bool false "$plist"
 plutil -insert SUAllowsAutomaticUpdates -bool false "$plist"
 plutil -insert SUAutomaticallyUpdate -bool false "$plist"
 plutil -lint "$plist"

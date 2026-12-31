@@ -1,4 +1,18 @@
-# MicDock 0.9.4 · Preview
+# MicDock 0.9.5
+
+[Download for Mac](https://github.com/ruanbyte/MicDock/releases/download/v0.9.5/MicDock-0.9.5-arm64.dmg) · [简体中文](#简体中文) · [LC3plus patent notice](Docs/Licensing.md)
+
+- If you use 0.9.4, quit MicDock and replace it in Applications once. Your existing virtual microphone driver stays in place.
+- MicDock checks GitHub at launch and every four hours. Choose **Update** in the main window or menu bar to review a new version. Downloads and installation require your approval.
+- Finish recording or dictation before installing. Change automatic checks or check manually in **Settings → App & Driver**.
+
+## 简体中文
+
+- 0.9.4 用户请退出 MicDock，[下载新版](https://github.com/ruanbyte/MicDock/releases/download/v0.9.5/MicDock-0.9.5-arm64.dmg)并替换「应用程序」中的旧版。这次无需重装虚拟麦克风驱动。
+- 启动时及每 4 小时自动向 GitHub 检查更新。主窗口和菜单栏出现「更新」按钮后，点击查看新版，确认后才会下载和安装。
+- 请先结束录音或听写再安装。可在「设置 → 应用与驱动」手动检查或关闭自动检查。
+
+## MicDock 0.9.4 · Preview
 
 [简体中文](#简体中文) · MicDock by [@ruanbyte](https://github.com/ruanbyte)
 
@@ -14,7 +28,7 @@ Apple accepted the signed Apple silicon DMG and the virtual microphone driver fo
 
 [Setup and compatibility](README.md) · [Local build and distribution checks](Docs/Release.md)
 
-## 简体中文
+### 0.9.4 简体中文
 
 Apple 芯片版 DMG 和虚拟麦克风驱动都已通过 Apple 公证。[下载 Apple 芯片版 DMG](https://github.com/ruanbyte/MicDock/releases/download/v0.9.4/MicDock-0.9.4-arm64.dmg)。此预览版需手动更新。
 

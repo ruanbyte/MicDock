@@ -41,7 +41,7 @@
 
 ## 本机验收版本
 
-运行 `./script/build_and_run.sh --preview-local` 生成独立的 `dist/Preview-0.9.4/MicDock.app`。本机预览与标准包使用相同的 MicDock 标志，不加载外部标志数据。旧版和验收版共用应用标识，试用前从旧版菜单栏退出。回退时退出新版并重新打开原应用。无需重新安装驱动。
+运行 `./script/build_and_run.sh --preview-local` 生成独立的 `dist/Preview-0.9.5/MicDock.app`。本机预览与标准包使用相同的 MicDock 标志，不加载外部标志数据。旧版和验收版共用应用标识，试用前从旧版菜单栏退出。回退时退出新版并重新打开原应用。无需重新安装驱动。
 
 本机主应用签名使用已忽略的 `.local/desktop-signing-id` 指定钥匙串中的 Apple Development 身份。找不到已配置的证书时打包会失败。未配置身份的开发环境使用临时签名，更换版本后可能需要重新授权。
 

@@ -14,8 +14,10 @@ enum MicDockUpdatePolicy {
               let bytes = Data(base64Encoded: key), bytes.count == 32,
               bytes.base64EncodedString() == key, bytes.contains(where: { $0 != 0 }) else { return false }
         return info["SURequireSignedFeed"] as? Bool == true
+            && info["SURequireFeedBundleIdentifier"] as? Bool == true
             && info["SUVerifyUpdateBeforeExtraction"] as? Bool == true
-            && info["SUEnableAutomaticChecks"] as? Bool == false
+            && info["SUEnableAutomaticChecks"] as? Bool == true
+            && info["SUAllowsPackageUpdates"] as? Bool == false
             && info["SUAllowsAutomaticUpdates"] as? Bool == false
             && info["SUAutomaticallyUpdate"] as? Bool == false
     }
@@ -23,15 +25,25 @@ enum MicDockUpdatePolicy {
     static func isHTTPS(_ url: URL?) -> Bool {
         guard let url, url.scheme == "https", let host = url.host, !host.isEmpty,
               url.user == nil, url.password == nil, url.fragment == nil else { return false }
-        return (1...65535).contains(url.port ?? 443)
+        return (url.port ?? 443) == 443 && url.query == nil
     }
 
-    static func validateArchive(_ url: URL?, installationType: String) throws {
-        guard isHTTPS(url), installationType == "application" else {
+    static func validateArchive(_ url: URL?, installationType: String,
+                                feed: URL?, contentLength: UInt64) throws {
+        guard let url, let feed, isHTTPS(feed), isHTTPS(url),
+              feed.host?.lowercased() == url.host?.lowercased(),
+              ["zip", "dmg"].contains(url.pathExtension.lowercased()),
+              installationType == "application", contentLength > 0 else {
             throw NSError(domain: "MicDock.Updates", code: 1, userInfo: [
                 NSLocalizedDescriptionKey: "This update is not a valid MicDock app download."
             ])
         }
+    }
+
+    static func hasSpace(bytes: UInt64, free: Int?) -> Bool {
+        guard let free, free >= 0, bytes > 0 else { return false }
+        let reserve = 32 * 1024 * 1024
+        return free >= reserve && bytes <= UInt64((free - reserve) / 3)
     }
 }
 
@@ -39,6 +51,7 @@ enum MicDockUpdatePolicy {
     @ObservationIgnored private var busyCheck: @MainActor () -> Bool = { true }
     private(set) var available = false
     private(set) var pendingVersion: String?
+    private(set) var failedToStart = false
     private(set) var isBusy = false
     private var ready = false
     private var scheduled = false
@@ -64,15 +77,21 @@ enum MicDockUpdatePolicy {
     func start(isBusy: @escaping @MainActor () -> Bool) {
         busyCheck = isBusy
         #if MICDOCK_SPARKLE
-        guard controller == nil, MicDockUpdatePolicy.configured(Bundle.main.infoDictionary ?? [:]) else { return }
+        guard controller == nil else { return }
+        guard MicDockUpdatePolicy.configured(Bundle.main.infoDictionary ?? [:]) else {
+            failedToStart = true
+            return
+        }
         let controller = SPUStandardUpdaterController(startingUpdater: false, updaterDelegate: self, userDriverDelegate: self)
         let updater = controller.updater
         do {
             try updater.start()
         } catch {
+            failedToStart = true
             NSLog("MicDock could not start the update service (%ld).", (error as NSError).code)
             return
         }
+        failedToStart = false
         self.controller = controller
         available = true
         scheduled = updater.automaticallyChecksForUpdates
@@ -82,6 +101,8 @@ enum MicDockUpdatePolicy {
                 self?.ready = self?.controller?.updater.canCheckForUpdates ?? false
             }
         }
+        // Pick up a release on launch, respecting the user's saved opt-out.
+        if scheduled { updater.checkForUpdatesInBackground() }
         #endif
     }
 
@@ -93,8 +114,8 @@ enum MicDockUpdatePolicy {
         #endif
     }
 
-    // Re-evaluate the current session on each delegate callback. A scheduled
-    // check may start idle, then find a release after capture has started.
+    // Metadata checks can run during capture. Only a user action can start
+    // an installation, and a session may have begun since the check.
     var mayRelaunch: Bool { !busyCheck() }
 
     func requireIdle() throws {
@@ -114,18 +135,29 @@ extension MicDockUpdates: SPUUpdaterDelegate, @MainActor SPUStandardUserDriverDe
     }
 
     func updater(_ updater: SPUUpdater, mayPerform updateCheck: SPUUpdateCheck) throws {
-        try requireIdle()
+        if updateCheck != .updatesInBackground { try requireIdle() }
     }
 
     func updater(_ updater: SPUUpdater, shouldProceedWithUpdate item: SUAppcastItem,
                  updateCheck: SPUUpdateCheck) throws {
-        try requireIdle()
-        try MicDockUpdatePolicy.validateArchive(item.fileURL, installationType: item.installationType)
+        if updateCheck != .updatesInBackground { try requireIdle() }
+        let feed = feedURLString(for: updater).flatMap { URL(string: $0) }
+        try MicDockUpdatePolicy.validateArchive(item.isInformationOnlyUpdate ? nil : item.fileURL,
+                                                installationType: item.installationType,
+                                                feed: feed, contentLength: item.contentLength)
+        for directory in [Bundle.main.bundleURL, FileManager.default.temporaryDirectory] {
+            let free = try? directory.resourceValues(forKeys: [.volumeAvailableCapacityKey]).volumeAvailableCapacity
+            guard MicDockUpdatePolicy.hasSpace(bytes: item.contentLength, free: free) else {
+                throw NSError(domain: "MicDock.Updates", code: 3, userInfo: [
+                    NSLocalizedDescriptionKey: "Check available disk space before retrying the update."
+                ])
+            }
+        }
     }
 
     func updaterShouldRelaunchApplication(_ updater: SPUUpdater) -> Bool { mayRelaunch }
 
-    // A background check gets a quiet menu reminder. The standard Sparkle
+    // A background check gets a quiet in-app reminder. The standard Sparkle
     // confirmation window only appears when the user invokes check().
     var supportsGentleScheduledUpdateReminders: Bool { true }
 

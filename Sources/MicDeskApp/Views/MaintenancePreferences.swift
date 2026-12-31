@@ -10,6 +10,27 @@ struct UpdateButton: View {
     }
 }
 
+struct UpdateOffer: View {
+    let version: String
+    let zh: Bool
+    let enabled: Bool
+    let review: () -> Void
+
+    var body: some View {
+        Button(action: review) {
+            Label(zh ? "更新" : "Update", systemImage: "arrow.down.circle.fill")
+                .font(.callout.weight(.semibold))
+        }
+        .buttonStyle(.borderedProminent)
+        .buttonBorderShape(.capsule)
+        .fixedSize()
+        .disabled(!enabled)
+        .accessibilityLabel(zh ? "查看 MicDock \(version) 更新" : "Review MicDock \(version) update")
+        .help(enabled ? (zh ? "查看 \(version) 更新…" : "Review update \(version)…")
+                      : (zh ? "请先结束当前任务再更新。" : "Finish the current task before updating."))
+    }
+}
+
 struct MaintenancePreferences: View {
     let desk: DeskController
     var body: some View {
@@ -46,9 +67,14 @@ struct MaintenanceForm: View {
                            isOn: Bindable(desk.updates).automatic)
                 }
             } footer: {
-                Text(desk.updates.available
-                     ? (zh ? "有更新时提醒你，安装前会征求确认。" : "MicDock asks before installing an update.")
-                     : (zh ? "本机版。打开新版 MicDock 安装包即可更新。" : "Update this local build by opening a newer MicDock installer."))
+                if desk.updates.available {
+                    Text(zh ? "自动检查开启时，MicDock 会在启动时及每 4 小时向 GitHub 检查更新。有新版时，主窗口会显示「更新」按钮。确认后才会下载和安装。"
+                            : "When enabled, MicDock checks GitHub at launch and every 4 hours. An Update button appears in the main window. Downloads and installation require your approval.")
+                } else if desk.updates.failedToStart {
+                    Text(zh ? "更新服务未能启动，请重新打开 MicDock。" : "The update service couldn’t start. Reopen MicDock.")
+                } else {
+                    Text(zh ? "本机版。打开新版 MicDock 安装包即可更新。" : "Update this local build by opening a newer MicDock installer.")
+                }
             }
             Section {
                 if let snapshot { driverRow(snapshot) }

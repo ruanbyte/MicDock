@@ -70,6 +70,18 @@ case "$(basename "$disk")" in
         codesign -dvv "$app" >"$work/signing" 2>&1
         grep -q '^Signature=adhoc' "$work/signing" ;;
     "MicDock-$version-$arch-candidate.dmg"|"MicDock-$version-$arch.dmg")
+        source script/update_channel.sh
+        [[ "$(plutil -extract SUFeedURL raw "$info")" == "$MICDOCK_FEED_URL" ]]
+        [[ "$(plutil -extract SUPublicEDKey raw "$info")" == "$MICDOCK_PUBLIC_ED_KEY" ]]
+        [[ "$(plutil -extract SUScheduledCheckInterval raw "$info")" == 14400 ]]
+        for flag in SUEnableAutomaticChecks SURequireSignedFeed SURequireFeedBundleIdentifier SUVerifyUpdateBeforeExtraction; do
+            [[ "$(plutil -extract "$flag" raw "$info")" == true ]]
+        done
+        for flag in SUAllowsAutomaticUpdates SUAutomaticallyUpdate SUAllowsPackageUpdates; do
+            [[ "$(plutil -extract "$flag" raw "$info")" == false ]]
+        done
+        [[ -s "$app/Contents/Resources/Sparkle-LICENSE.txt" ]]
+        otool -L "$app/Contents/MacOS/MicDock" | grep -F '@rpath/Sparkle.framework/Versions/B/Sparkle ' >/dev/null
         req='anchor apple generic and certificate 1[field.1.2.840.113635.100.6.2.6] exists and certificate leaf[field.1.2.840.113635.100.6.1.13] exists'
         codesign --verify --strict -R="$req" "$disk"
         codesign --verify --strict -R="$req" "$app"

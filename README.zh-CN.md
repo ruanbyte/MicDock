@@ -7,11 +7,11 @@
   开会、按键听写、录制 WAV，在菜单栏就能操作。
 </p>
 <p align="center">
-  <a href="https://github.com/ruanbyte/MicDock/releases/download/v0.9.4/MicDock-0.9.4-arm64.dmg"><strong>下载 Mac 版 ↓</strong></a> &nbsp; · &nbsp;
-  <a href="https://github.com/ruanbyte/MicDock/releases/tag/v0.9.4">版本说明</a> &nbsp; · &nbsp;
+  <a href="https://github.com/ruanbyte/MicDock/releases/download/v0.9.5/MicDock-0.9.5-arm64.dmg"><strong>下载 Mac 版 ↓</strong></a> &nbsp; · &nbsp;
+  <a href="https://github.com/ruanbyte/MicDock/releases/tag/v0.9.5">版本说明</a> &nbsp; · &nbsp;
   <a href="README.md" lang="en">English</a>
   <br>
-  <sub>0.9.4 预览版 &nbsp; · &nbsp; Apple 芯片 &nbsp; · &nbsp; macOS 26 或更高版本 &nbsp; · &nbsp; 已通过 Apple 公证</sub>
+  <sub>0.9.5 正式版 &nbsp; · &nbsp; Apple 芯片 &nbsp; · &nbsp; macOS 26 或更高版本 &nbsp; · &nbsp; 已通过 Apple 公证</sub>
 </p>
 
 <p align="center">
@@ -46,7 +46,7 @@
 
 ## 第一次使用
 
-1. **安装应用**　[下载 DMG](https://github.com/ruanbyte/MicDock/releases/download/v0.9.4/MicDock-0.9.4-arm64.dmg)，把 MicDock 拖进「应用程序」，推出磁盘映像，再打开应用。如果旧版正在运行，请先从菜单栏退出。
+1. **安装应用**　[下载 DMG](https://github.com/ruanbyte/MicDock/releases/download/v0.9.5/MicDock-0.9.5-arm64.dmg)，把 MicDock 拖进「应用程序」，推出磁盘映像，再打开应用。如果旧版正在运行，请先从菜单栏退出。0.9.4 用户需手动替换这一次。从 0.9.5 开始，有新版时可直接点主窗口或菜单栏里的「更新」。
 2. **连接麦克风**　点击窗口左上角的型号。蓝牙直连时，先在「系统设置 → 蓝牙」配对一次，之后就可以在 MicDock 里点「连接」。用 USB 接收器时，插好数据线，在「音频来源」里选择接收器。
 3. **选择声音的去向**　连接后麦克风先待机。可以只开虚拟麦克风、只录音，也可以同时使用两者。
 
@@ -155,7 +155,7 @@
 
 音频转发和 WAV 录制都在本机完成。新用户的录音默认保存在 `~/Music/MicDock/`，老用户可能沿用 `~/Music/MicDesk/`。录音库保留最近 50 条记录。「移出列表」会保留文件，确认移到废纸篓才会移走对应文件。
 
-使用内置听写或「检查并发送」时，MicDock 可能在内存中临时读取并核对当前草稿，必要时还会核对聊天标题。正文不会写入日志。语音转文字由所选听写工具负责，可能涉及云端处理。运行统计在本机滚动保留最多七天。默认源码构建不含在线更新组件。
+使用内置听写或「检查并发送」时，MicDock 可能在内存中临时读取并核对当前草稿，必要时还会核对聊天标题。正文不会写入日志。语音转文字由所选听写工具负责，可能涉及云端处理。运行统计在本机滚动保留最多七天。正式版会在启动时及每 4 小时向 GitHub 检查更新，可在「设置 → 应用与驱动」关闭。默认源码构建不含在线更新组件。
 
 ## 常见问题
 
@@ -180,7 +180,7 @@ swift test -c release -j 4
 ./script/build_and_run.sh --preview-local
 ```
 
-退出正在运行的旧版，再打开 `dist/Preview-0.9.4/MicDock.app`。构建不会安装驱动。不带参数运行脚本会启动只读设备检测，`--installer` 可生成本地 PKG。制作 DMG、导出源码和校验的步骤见[发布指南](Docs/Release.md)。
+退出正在运行的旧版，再打开 `dist/Preview-0.9.5/MicDock.app`。构建不会安装驱动。不带参数运行脚本会启动只读设备检测，`--installer` 可生成本地 PKG。制作 DMG、导出源码和校验的步骤见[发布指南](Docs/Release.md)。
 
 [主应用](Docs/Desktop.md) · [安装与卸载](Docs/Installation.md) · [录音与恢复](Docs/Recording.md) · [按键听写](Docs/Remote.md) · [软件更新](Docs/Updates.md) · [三维模型](Docs/Models.md)
 
